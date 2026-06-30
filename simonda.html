@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SIMONDA – Dashboard Monitoring Kebijakan Daerah BAPPEDA Jabar</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#ffffff;--bg-secondary:#f8f9fa;--bg-tertiary:#f1f3f5;
+  --text-primary:#1a1a2e;--text-secondary:#6b7280;--text-tertiary:#9ca3af;
+  --border-light:#e5e7eb;--border-medium:#d1d5db;
+  --blue:#185FA5;--blue-light:#E6F1FB;--blue-dark:#0C447C;
+  --green:#3B6D11;--green-light:#EAF3DE;
+  --amber:#854F0B;--amber-light:#FAEEDA;
+  --red:#A32D2D;--red-light:#FCEBEB;
+  --radius-md:8px;--radius-lg:12px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg-tertiary);color:var(--text-primary);font-size:14px;line-height:1.5}
+
+/* LOGIN */
+#login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#f0f4ff,#e8f4fd)}
+.login-card{background:var(--bg-primary);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:2rem;width:360px;box-shadow:0 2px 12px rgba(0,0,0,0.08)}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:1.75rem}
+.login-brand-icon{width:44px;height:44px;border-radius:var(--radius-md);background:var(--blue);display:flex;align-items:center;justify-content:center}
+.login-brand-icon i{color:#fff;font-size:22px}
+.login-brand-text p:first-child{font-size:16px;font-weight:700;color:var(--text-primary)}
+.login-brand-text p:last-child{font-size:11px;color:var(--text-secondary)}
+.login-card h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.login-card .sub{font-size:12px;color:var(--text-secondary);margin-bottom:1.5rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:5px}
+.field input{width:100%;height:38px;border:1px solid var(--border-medium);border-radius:var(--radius-md);padding:0 12px;font-size:13px;color:var(--text-primary);outline:none;transition:border-color .15s}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(24,95,165,0.1)}
+.role-label{font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px}
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.5rem}
+.role-btn{padding:10px 6px;border:1px solid var(--border-light);border-radius:var(--radius-md);background:var(--bg-secondary);font-size:11px;font-weight:600;text-align:center;cursor:pointer;color:var(--text-secondary);transition:all .15s}
+.role-btn i{display:block;font-size:18px;margin-bottom:4px}
+.role-btn:hover{border-color:var(--blue);background:var(--blue-light);color:var(--blue-dark)}
+.role-btn.active{border-color:var(--blue);background:var(--blue-light);color:var(--blue-dark)}
+.btn-login{width:100%;height:40px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-md);font-size:14px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-login:hover{background:var(--blue-dark)}
+.login-hint{font-size:11px;color:var(--text-tertiary);text-align:center;margin-top:10px}
+.login-error{background:var(--red-light);border:1px solid #F09595;color:var(--red);border-radius:var(--radius-md);padding:8px 12px;font-size:12px;font-weight:500;margin-bottom:1rem;display:none;align-items:center;gap:6px}
+
+/* APP */
+#app-page{display:none;height:100vh;overflow:hidden}
+.app-layout{display:flex;height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:210px;background:var(--bg-primary);border-right:1px solid var(--border-light);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:1rem;border-bottom:1px solid var(--border-light)}
+.sidebar-brand-icon{width:30px;height:30px;border-radius:6px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-brand-icon i{color:#fff;font-size:15px}
+.sidebar-brand-name{font-size:14px;font-weight:700;line-height:1.2}
+.sidebar-brand-name span{display:block;font-size:10px;color:var(--text-secondary);font-weight:400}
+.sidebar-nav{flex:1;overflow-y:auto;padding:6px 0}
+.nav-section{font-size:10px;font-weight:700;color:var(--text-tertiary);padding:10px 1rem 4px;text-transform:uppercase;letter-spacing:.06em}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 1rem;cursor:pointer;color:var(--text-secondary);font-size:13px;font-weight:500;border-left:2px solid transparent;transition:all .12s}
+.nav-item i{font-size:17px;flex-shrink:0}
+.nav-item:hover{background:var(--bg-secondary);color:var(--text-primary)}
+.nav-item.active{background:var(--blue-light);color:var(--blue-dark);border-left-color:var(--blue);font-weight:600}
+.notif-badge{background:var(--red-light);color:var(--red);font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:auto}
+.sidebar-footer{border-top:1px solid var(--border-light);padding:0.75rem 1rem}
+.user-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue-dark);flex-shrink:0}
+.user-meta p:first-child{font-size:12px;font-weight:600}
+.user-meta p:last-child{font-size:10px;color:var(--text-secondary)}
+.btn-logout{width:100%;height:30px;background:none;border:1px solid var(--border-light);border-radius:var(--radius-md);font-size:11px;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .12s}
+.btn-logout:hover{background:var(--red-light);color:var(--red);border-color:#F09595}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{background:var(--bg-primary);border-bottom:1px solid var(--border-light);padding:0.65rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:700}
+.topbar-meta{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.badge-blue{background:var(--blue-light);color:var(--blue-dark)}
+.badge-green{background:var(--green-light);color:var(--green)}
+.badge-amber{background:var(--amber-light);color:var(--amber)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.content{flex:1;overflow-y:auto;padding:1.25rem 1.5rem}
+.section{display:none}
+.section.active{display:block}
+
+/* METRICS */
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.25rem}
+.metric-card{background:var(--bg-secondary);border-radius:var(--radius-md);padding:0.875rem 1rem;border:1px solid var(--border-light)}
+.metric-label{font-size:11px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.metric-label i{font-size:14px}
+.metric-value{font-size:26px;font-weight:700;line-height:1}
+.metric-sub{font-size:11px;color:var(--text-secondary);margin-top:4px;display:flex;align-items:center;gap:3px}
+.metric-up{color:var(--green)}
+.metric-down{color:var(--red)}
+
+/* CARDS */
+.card{background:var(--bg-primary);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.card-title{font-size:13px;font-weight:700}
+.chart-row{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-bottom:1.25rem}
+.chart-row .card{margin-bottom:0}
+
+/* FILTER */
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.filter-label{font-size:12px;font-weight:600;color:var(--text-secondary)}
+.filter-row select{height:34px;border:1px solid var(--border-medium);border-radius:var(--radius-md);padding:0 10px;font-size:12px;color:var(--text-primary);background:var(--bg-primary);outline:none}
+.filter-row select:focus{border-color:var(--blue)}
+.btn-filter{height:34px;padding:0 14px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-md);font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px}
+.btn-filter:hover{background:var(--blue-dark)}
+.btn-action{height:34px;padding:0 12px;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-medium);border-radius:var(--radius-md);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .12s}
+.btn-action:hover{background:var(--bg-secondary)}
+.ml-auto{margin-left:auto}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border-light);font-weight:700;font-size:11px;color:var(--text-secondary);white-space:nowrap;background:var(--bg-secondary)}
+tbody td{padding:8px 10px;border-bottom:1px solid var(--border-light);color:var(--text-primary);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--bg-secondary)}
+.progress-bar{height:6px;border-radius:3px;background:var(--border-light);overflow:hidden;min-width:80px}
+.progress-fill{height:100%;border-radius:3px}
+
+/* DONUT LEGEND */
+.legend-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:12px}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.legend-count{margin-left:auto;font-weight:700}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-field label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:5px}
+.form-field input,.form-field select,.form-field textarea{width:100%;border:1px solid var(--border-medium);border-radius:var(--radius-md);padding:7px 10px;font-size:13px;color:var(--text-primary);background:var(--bg-primary);outline:none;transition:border-color .15s}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(24,95,165,0.08)}
+.form-field textarea{height:90px;resize:vertical}
+.full-col{grid-column:1/-1}
+.btn-submit{height:38px;padding:0 20px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-md);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;margin-top:0.75rem}
+.btn-submit:hover{background:var(--blue-dark)}
+.toast{padding:10px 14px;border-radius:var(--radius-md);font-size:12px;font-weight:600;align-items:center;gap:8px;margin-bottom:1rem;display:none}
+.toast-success{background:var(--green-light);border:1px solid #97C459;color:var(--green)}
+.toast-info{background:var(--blue-light);border:1px solid #85B7EB;color:var(--blue-dark)}
+
+/* NOTIF */
+.notif-list{display:flex;flex-direction:column;gap:10px}
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--border-light);border-radius:var(--radius-md);background:var(--bg-primary);transition:background .12s}
+.notif-item:hover{background:var(--bg-secondary)}
+.notif-unread{border-left:3px solid var(--blue)}
+.notif-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notif-icon i{font-size:16px}
+.notif-body p{font-size:13px;font-weight:600;margin-bottom:3px}
+.notif-body span{font-size:11px;color:var(--text-secondary)}
+
+/* EXPORT */
+.export-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.export-card{border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1.25rem}
+.export-card h3{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.export-card p{font-size:12px;color:var(--text-secondary);margin-bottom:14px}
+.export-btn-list{display:flex;flex-direction:column;gap:7px}
+.export-btn-list .btn-action{width:100%;justify-content:center}
+</style>
+</head>
+<body>
+
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-brand-icon"><i class="ti ti-building-community"></i></div>
+      <div class="login-brand-text">
+        <p>SIMONDA</p>
+        <p>BAPPEDA Jawa Barat</p>
+      </div>
+    </div>
+    <h2>Masuk ke sistem</h2>
+    <p class="sub">Sistem Monitoring Dashboard Kebijakan Daerah</p>
+    <div id="login-error" class="login-error"><i class="ti ti-alert-circle"></i> Username atau password salah.</div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="inp-user" placeholder="Masukkan username" value="admin.bappeda"/>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="inp-pass" placeholder="Masukkan password" value="bappeda123"/>
+    </div>
+    <p class="role-label">Login sebagai:</p>
+    <div class="role-grid">
+      <div class="role-btn active" onclick="selectRole(this,'Pimpinan BAPPEDA','crown')">
+        <i class="ti ti-crown"></i>Pimpinan
+      </div>
+      <div class="role-btn" onclick="selectRole(this,'Operator Instansi','user-check')">
+        <i class="ti ti-user-check"></i>Operator
+      </div>
+      <div class="role-btn" onclick="selectRole(this,'Administrator','settings')">
+        <i class="ti ti-settings"></i>Admin
+      </div>
+    </div>
+    <button class="btn-login" onclick="doLogin()">Masuk ke Dashboard</button>
+    <p class="login-hint">Username: <strong>admin.bappeda</strong> &nbsp;|&nbsp; Password: <strong>bappeda123</strong></p>
+  </div>
+</div>
+
+<div id="app-page">
+  <div class="app-layout">
+
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="ti ti-building-community"></i></div>
+        <div class="sidebar-brand-name">SIMONDA<span>BAPPEDA Jabar</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">Monitoring</div>
+        <div class="nav-item active" onclick="showSection('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+        <div class="nav-item" onclick="showSection('perbandingan',this)"><i class="ti ti-chart-bar"></i>Target vs Realisasi</div>
+        <div class="nav-item" onclick="showSection('wilayah',this)"><i class="ti ti-map-pin"></i>Per Wilayah</div>
+        <div class="nav-section">Data</div>
+        <div class="nav-item" onclick="showSection('input',this)"><i class="ti ti-edit"></i>Input Data</div>
+        <div class="nav-item" onclick="showSection('notifikasi',this)"><i class="ti ti-bell"></i>Notifikasi<span class="notif-badge">3</span></div>
+        <div class="nav-section">Laporan</div>
+        <div class="nav-item" onclick="showSection('ekspor',this)"><i class="ti ti-download"></i>Ekspor Laporan</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-row">
+          <div class="avatar" id="user-avatar">PB</div>
+          <div class="user-meta">
+            <p id="user-name">Pimpinan</p>
+            <p id="user-role">Pimpinan BAPPEDA</p>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()"><i class="ti ti-logout"></i> Keluar</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div>
+          <div class="topbar-title" id="topbar-title">Dashboard Monitoring</div>
+          <div class="topbar-meta">Periode: Januari – Juni 2026 &nbsp;·&nbsp; Data diperbarui: 14 Juni 2026</div>
+        </div>
+        <span class="badge badge-blue" id="role-badge"><i class="ti ti-crown"></i> Pimpinan BAPPEDA</span>
+      </div>
+
+      <div class="content">
+
+        <div id="sec-dashboard" class="section active">
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label"><i class="ti ti-clipboard-list"></i>Total Program</div>
+              <div class="metric-value">48</div>
+              <div class="metric-sub">8 sektor kebijakan</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label"><i class="ti ti-chart-line"></i>Rata-rata Capaian</div>
+              <div class="metric-value" style="color:var(--blue)">74%</div>
+              <div class="metric-sub metric-up"><i class="ti ti-trending-up"></i>+6% vs periode lalu</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label"><i class="ti ti-circle-check"></i>Program On-Track</div>
+              <div class="metric-value" style="color:var(--green)">31</div>
+              <div class="metric-sub">dari 48 program aktif</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label"><i class="ti ti-alert-triangle"></i>Perlu Intervensi</div>
+              <div class="metric-value" style="color:var(--red)">9</div>
+              <div class="metric-sub metric-down">Realisasi &lt; 50% target</div>
+            </div>
+          </div>
+          <div class="chart-row">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Capaian Target vs Realisasi per Sektor</span>
+                <span class="badge badge-blue">Semester I 2026</span>
+              </div>
+              <canvas id="barChart" height="160"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Status Program</span></div>
+              <canvas id="donutChart" height="140"></canvas>
+              <div class="legend-list">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>On-track<span class="legend-count">31 (65%)</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Lambat<span class="legend-count">8 (17%)</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Kritis<span class="legend-count">9 (18%)</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Ringkasan Capaian per Wilayah</span>
+              <button class="btn-action" onclick="showSection('wilayah',document.querySelectorAll('.nav-item')[2])">
+                <i class="ti ti-arrow-right"></i>Lihat detail
+              </button>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Wilayah</th><th>Jml Program</th><th>Target (Rp Juta)</th><th>Realisasi (Rp Juta)</th><th>Capaian</th><th>Status</th></tr></thead>
+                <tbody id="tbl-wilayah-summary"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec-perbandingan" class="section">
+          <div class="filter-row">
+            <span class="filter-label">Periode:</span>
+            <select id="fil-periode">
+              <option>Januari 2026</option><option>Februari 2026</option>
+              <option>Maret 2026</option><option selected>Q1-Q2 2026</option>
+              <option>Semester I 2026</option>
+            </select>
+            <span class="filter-label">Sektor:</span>
+            <select id="fil-sektor">
+              <option>Semua Sektor</option><option>Infrastruktur</option>
+              <option>Pendidikan</option><option>Kesehatan</option>
+              <option>Ekonomi</option><option>Lingkungan</option>
+            </select>
+            <button class="btn-filter" onclick="applyFilter()"><i class="ti ti-filter"></i>Terapkan</button>
+            <button class="btn-action ml-auto" onclick="simulateExport('Laporan Target vs Realisasi.pdf')">
+              <i class="ti ti-file-type-pdf"></i>Ekspor PDF
+            </button>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Perbandingan Target vs Realisasi per Program</span>
+              <span class="badge badge-blue" id="filter-info">Q1-Q2 2026 - Semua Sektor</span>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Kode</th><th>Program</th><th>Sektor</th><th>Target (Rp Juta)</th><th>Realisasi (Rp Juta)</th><th>% Capaian</th><th>Status</th></tr></thead>
+                <tbody id="tbl-program"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec-wilayah" class="section">
+          <div class="filter-row">
+            <span class="filter-label">Wilayah:</span>
+            <select id="fil-wilayah" onchange="filterWilayah()">
+              <option value="all">Semua Wilayah</option>
+              <option>Bogor Utara</option><option>Bogor Selatan</option>
+              <option>Cibinong</option><option>Depok Timur</option>
+              <option>Bekasi Barat</option><option>Karawang Tengah</option>
+            </select>
+            <button class="btn-action ml-auto" onclick="simulateExport('Data Per Wilayah.xlsx')">
+              <i class="ti ti-file-type-xls"></i>Ekspor Excel
+            </button>
+          </div>
+          <div class="chart-row">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Capaian Realisasi per Wilayah</span></div>
+              <canvas id="wilayahChart" height="190"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Detail Wilayah</span></div>
+              <div id="wilayah-detail">
+                <p style="font-size:12px;color:var(--text-secondary)">Pilih wilayah dari dropdown untuk melihat detail capaian program.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Tabel Rinci per Wilayah</span></div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Wilayah</th><th>Program</th><th>Target (Rp Juta)</th><th>Realisasi (Rp Juta)</th><th>Capaian</th><th>Progress</th><th>Status</th></tr></thead>
+                <tbody id="tbl-wilayah-detail"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec-input" class="section">
+          <div id="toast-input" class="toast toast-success"><i class="ti ti-circle-check"></i> Data realisasi berhasil disimpan ke sistem.</div>
+          <div class="chart-row">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Form Input Data Realisasi Program</span></div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Pilih Program</label>
+                  <select>
+                    <option>PRG-001 - Jalan Nasional Jabar</option>
+                    <option>PRG-002 - Beasiswa Jabar Preneur</option>
+                    <option>PRG-003 - Puskesmas Digital</option>
+                    <option>PRG-004 - UMKM Naik Kelas</option>
+                    <option>PRG-005 - Irigasi Teknis Ciawi</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Wilayah / Kecamatan</label>
+                  <select>
+                    <option>Bogor Utara</option><option>Bogor Selatan</option>
+                    <option>Cibinong</option><option>Depok Timur</option>
+                    <option>Bekasi Barat</option><option>Karawang Tengah</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Periode Pelaporan</label>
+                  <select>
+                    <option>Januari 2026</option><option>Februari 2026</option>
+                    <option selected>Maret 2026</option><option>April 2026</option><option>Mei 2026</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Realisasi Anggaran (Rp Juta)</label>
+                  <input type="number" id="inp-realisasi" placeholder="Contoh: 4500"/>
+                </div>
+                <div class="form-field">
+                  <label>Realisasi Fisik (%)</label>
+                  <input type="number" id="inp-fisik" placeholder="Contoh: 78" min="0" max="100"/>
+                </div>
+                <div class="form-field">
+                  <label>Nama Pelapor</label>
+                  <input type="text" placeholder="Nama operator instansi"/>
+                </div>
+                <div class="form-field full-col">
+                  <label>Catatan / Kendala</label>
+                  <textarea placeholder="Tuliskan kendala atau catatan tambahan (opsional)..."></textarea>
+                </div>
+              </div>
+              <button class="btn-submit" onclick="submitData()"><i class="ti ti-device-floppy"></i>Simpan Data</button>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Riwayat Input Terbaru</span></div>
+              <div style="display:flex;flex-direction:column;gap:9px;font-size:12px">
+                <div style="padding:10px;border:1px solid var(--border-light);border-radius:var(--radius-md)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                    <span style="font-weight:700">PRG-001 - Jalan Nasional</span><span class="badge badge-green">Valid</span>
+                  </div>
+                  <span style="color:var(--text-secondary)">Bogor Utara &nbsp;|&nbsp; Jan 2026 &nbsp;|&nbsp; Rp 3.200 Juta</span>
+                </div>
+                <div style="padding:10px;border:1px solid var(--border-light);border-radius:var(--radius-md)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                    <span style="font-weight:700">PRG-003 - Puskesmas Digital</span><span class="badge badge-amber">Review</span>
+                  </div>
+                  <span style="color:var(--text-secondary)">Cibinong &nbsp;|&nbsp; Jan 2026 &nbsp;|&nbsp; Rp 890 Juta</span>
+                </div>
+                <div style="padding:10px;border:1px solid var(--border-light);border-radius:var(--radius-md)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                    <span style="font-weight:700">PRG-002 - Beasiswa Jabar</span><span class="badge badge-green">Valid</span>
+                  </div>
+                  <span style="color:var(--text-secondary)">Bekasi Barat &nbsp;|&nbsp; Des 2025 &nbsp;|&nbsp; Rp 5.100 Juta</span>
+                </div>
+                <div style="padding:10px;border:1px solid var(--border-light);border-radius:var(--radius-md)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                    <span style="font-weight:700">PRG-005 - Irigasi Teknis</span><span class="badge badge-red">Ditolak</span>
+                  </div>
+                  <span style="color:var(--text-secondary)">Depok Timur &nbsp;|&nbsp; Nov 2025 &nbsp;|&nbsp; Rp 1.500 Juta</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec-notifikasi" class="section">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Notifikasi Sistem</span>
+              <span class="badge badge-red">3 belum dibaca</span>
+            </div>
+            <div class="notif-list">
+              <div class="notif-item notif-unread">
+                <div class="notif-icon" style="background:var(--red-light)"><i class="ti ti-alert-circle" style="color:var(--red)"></i></div>
+                <div class="notif-body">
+                  <p>Realisasi PRG-007 (Sanitasi Desa) di Bogor Selatan hanya 28% dari target Q1</p>
+                  <span>2 jam lalu &nbsp;|&nbsp; <span class="badge badge-red">Kritis</span></span>
+                </div>
+              </div>
+              <div class="notif-item notif-unread">
+                <div class="notif-icon" style="background:var(--amber-light)"><i class="ti ti-clock-exclamation" style="color:var(--amber)"></i></div>
+                <div class="notif-body">
+                  <p>Batas waktu input data realisasi Mei 2026 untuk Instansi Pendidikan: 3 hari lagi</p>
+                  <span>5 jam lalu &nbsp;|&nbsp; <span class="badge badge-amber">Peringatan</span></span>
+                </div>
+              </div>
+              <div class="notif-item notif-unread">
+                <div class="notif-icon" style="background:var(--red-light)"><i class="ti ti-trending-down" style="color:var(--red)"></i></div>
+                <div class="notif-body">
+                  <p>PRG-012 (UMKM Karawang) realisasi Q2 turun 15% dibanding Q1 - perlu evaluasi segera</p>
+                  <span>1 hari lalu &nbsp;|&nbsp; <span class="badge badge-red">Kritis</span></span>
+                </div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-icon" style="background:var(--green-light)"><i class="ti ti-circle-check" style="color:var(--green)"></i></div>
+                <div class="notif-body">
+                  <p>PRG-003 (Puskesmas Digital) Cibinong berhasil mencapai 102% dari target triwulan</p>
+                  <span>2 hari lalu &nbsp;|&nbsp; <span class="badge badge-green">Baik</span></span>
+                </div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-icon" style="background:var(--blue-light)"><i class="ti ti-database-import" style="color:var(--blue-dark)"></i></div>
+                <div class="notif-body">
+                  <p>Import data Excel dari 12 instansi selesai diproses - akurasi data 98.4% tervalidasi</p>
+                  <span>3 hari lalu &nbsp;|&nbsp; <span class="badge badge-blue">Info</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec-ekspor" class="section">
+          <div id="toast-ekspor" class="toast toast-info"><i class="ti ti-download"></i><span id="toast-ekspor-msg"></span></div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Ekspor Laporan</span></div>
+            <div class="export-grid">
+              <div class="export-card">
+                <h3><i class="ti ti-file-type-pdf" style="color:var(--red)"></i>Laporan PDF</h3>
+                <p>Laporan resmi monitoring capaian program daerah, siap cetak dan ditandatangani pimpinan.</p>
+                <div class="export-btn-list">
+                  <button class="btn-action" onclick="simulateExport('Rekap Bulanan Juni 2026.pdf')"><i class="ti ti-download"></i>Rekap Bulanan</button>
+                  <button class="btn-action" onclick="simulateExport('Laporan Triwulan Q2 2026.pdf')"><i class="ti ti-download"></i>Laporan Triwulan</button>
+                  <button class="btn-action" onclick="simulateExport('Laporan Tahunan 2026.pdf')"><i class="ti ti-download"></i>Laporan Tahunan</button>
+                </div>
+              </div>
+              <div class="export-card">
+                <h3><i class="ti ti-file-type-xls" style="color:var(--green)"></i>Laporan Excel</h3>
+                <p>Data mentah target dan realisasi dalam format spreadsheet untuk analisis lanjutan.</p>
+                <div class="export-btn-list">
+                  <button class="btn-action" onclick="simulateExport('Data Target vs Realisasi.xlsx')"><i class="ti ti-download"></i>Data Target vs Realisasi</button>
+                  <button class="btn-action" onclick="simulateExport('Data Per Wilayah.xlsx')"><i class="ti ti-download"></i>Data per Wilayah</button>
+                  <button class="btn-action" onclick="simulateExport('Raw Data Semua Program.xlsx')"><i class="ti ti-download"></i>Raw Data Semua Program</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var wilayahData = [
+  {nama:'Bogor Utara',    prog:8,  target:12400, real:9920,  pct:80},
+  {nama:'Bogor Selatan',  prog:6,  target:9800,  real:5684,  pct:58},
+  {nama:'Cibinong',       prog:9,  target:15200, real:13072, pct:86},
+  {nama:'Depok Timur',    prog:7,  target:11000, real:7370,  pct:67},
+  {nama:'Bekasi Barat',   prog:10, target:18600, real:16554, pct:89},
+  {nama:'Karawang Tengah',prog:8,  target:13100, real:6419,  pct:49}
+];
+var programData = [
+  {kode:'PRG-001',nama:'Jalan Nasional Jabar',    sektor:'Infrastruktur',target:8500, real:7225, pct:85},
+  {kode:'PRG-002',nama:'Beasiswa Jabar Preneur',  sektor:'Pendidikan',   target:5200, real:5616, pct:108},
+  {kode:'PRG-003',nama:'Puskesmas Digital',       sektor:'Kesehatan',    target:3400, real:3468, pct:102},
+  {kode:'PRG-004',nama:'UMKM Naik Kelas',         sektor:'Ekonomi',      target:4800, real:3024, pct:63},
+  {kode:'PRG-005',nama:'Irigasi Teknis Ciawi',    sektor:'Infrastruktur',target:6200, real:4774, pct:77},
+  {kode:'PRG-006',nama:'Ruang Hijau Kota',        sektor:'Lingkungan',   target:2100, real:1575, pct:75},
+  {kode:'PRG-007',nama:'Sanitasi Desa',           sektor:'Lingkungan',   target:3900, real:1092, pct:28},
+  {kode:'PRG-008',nama:'Digitalisasi Layanan',    sektor:'Infrastruktur',target:7100, real:6461, pct:91},
+  {kode:'PRG-009',nama:'Pelatihan Vokasi',        sektor:'Pendidikan',   target:2800, real:2184, pct:78},
+  {kode:'PRG-010',nama:'Posyandu Terintegrasi',   sektor:'Kesehatan',    target:1900, real:1672, pct:88},
+];
+var sektors=['Infrastruktur','Pendidikan','Kesehatan','Ekonomi','Lingkungan','Pariwisata','Sosial','Hukum'];
+var targets=[8500,5200,3400,4800,2100,1900,3200,1500];
+var reals=  [7225,5616,3468,3024,1575,1292,2496,1230];
+var currentRole='Pimpinan BAPPEDA';
+var barInst,donutInst,wilayahInst;
+
+function pctColor(p){return p>=85?'#3B6D11':p>=60?'#854F0B':'#A32D2D';}
+function barColor(p){return p>=85?'#185FA5':p>=60?'#BA7517':'#E24B4A';}
+function statusBadge(p){
+  if(p>=85)return '<span class="badge badge-green">On-track</span>';
+  if(p>=60)return '<span class="badge badge-amber">Lambat</span>';
+  return '<span class="badge badge-red">Kritis</span>';
+}
+function progressBar(p){
+  var w=Math.min(p,100);
+  return '<div class="progress-bar"><div class="progress-fill" style="width:'+w+'%;background:'+barColor(p)+'"></div></div>';
+}
+function fmt(n){return Number(n).toLocaleString('id-ID');}
+
+function selectRole(el,role){
+  document.querySelectorAll('.role-btn').forEach(function(b){b.classList.remove('active');});
+  el.classList.add('active');
+  currentRole=role;
+}
+
+function doLogin(){
+  var u=document.getElementById('inp-user').value.trim();
+  var p=document.getElementById('inp-pass').value.trim();
+  var err=document.getElementById('login-error');
+  if(u==='admin.bappeda'&&p==='bappeda123'){
+    err.style.display='none';
+    document.getElementById('login-page').style.display='none';
+    document.getElementById('app-page').style.display='block';
+    var init=currentRole==='Pimpinan BAPPEDA'?'PB':currentRole==='Operator Instansi'?'OI':'AD';
+    var nm=currentRole==='Pimpinan BAPPEDA'?'Pimpinan':currentRole==='Operator Instansi'?'Operator':'Admin';
+    var ic=currentRole==='Pimpinan BAPPEDA'?'crown':currentRole==='Operator Instansi'?'user-check':'settings';
+    document.getElementById('user-avatar').textContent=init;
+    document.getElementById('user-name').textContent=nm;
+    document.getElementById('user-role').textContent=currentRole;
+    document.getElementById('role-badge').innerHTML='<i class="ti ti-'+ic+'"></i> '+currentRole;
+    setTimeout(function(){initCharts();},100);
+    renderWilayahSummary();
+    renderProgramTable(programData);
+    renderWilayahDetailTable('all');
+  }else{
+    err.style.display='flex';
+  }
+}
+
+function doLogout(){
+  document.getElementById('app-page').style.display='none';
+  document.getElementById('login-page').style.display='flex';
+  if(barInst){barInst.destroy();barInst=null;}
+  if(donutInst){donutInst.destroy();donutInst=null;}
+  if(wilayahInst){wilayahInst.destroy();wilayahInst=null;}
+}
+
+function showSection(id,el){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  document.getElementById('sec-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  var titles={dashboard:'Dashboard Monitoring',perbandingan:'Target vs Realisasi',wilayah:'Monitoring per Wilayah',input:'Input Data Realisasi',notifikasi:'Notifikasi Sistem',ekspor:'Ekspor Laporan'};
+  document.getElementById('topbar-title').textContent=titles[id]||id;
+}
+
+function initCharts(){
+  var ctx1=document.getElementById('barChart').getContext('2d');
+  if(barInst)barInst.destroy();
+  barInst=new Chart(ctx1,{
+    type:'bar',
+    data:{labels:sektors,datasets:[
+      {label:'Target',data:targets,backgroundColor:'#B5D4F4',borderRadius:4},
+      {label:'Realisasi',data:reals,backgroundColor:'#185FA5',borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12}},
+               tooltip:{callbacks:{label:function(c){return c.dataset.label+': Rp '+fmt(c.raw)+' Juta';}}}},
+      scales:{y:{ticks:{font:{size:10},callback:function(v){return 'Rp '+v.toLocaleString();}},grid:{color:'#f0f0f0'}},x:{ticks:{font:{size:10}}}}}
+  });
+
+  var ctx2=document.getElementById('donutChart').getContext('2d');
+  if(donutInst)donutInst.destroy();
+  donutInst=new Chart(ctx2,{
+    type:'doughnut',
+    data:{labels:['On-track','Lambat','Kritis'],datasets:[{data:[31,8,9],backgroundColor:['#185FA5','#BA7517','#A32D2D'],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:true,cutout:'65%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label+': '+c.raw+' program';}}}}}
+  });
+
+  var ctx3=document.getElementById('wilayahChart').getContext('2d');
+  if(wilayahInst)wilayahInst.destroy();
+  wilayahInst=new Chart(ctx3,{
+    type:'bar',
+    data:{labels:wilayahData.map(function(w){return w.nama;}),datasets:[
+      {label:'Target',data:wilayahData.map(function(w){return w.target;}),backgroundColor:'#B5D4F4',borderRadius:3},
+      {label:'Realisasi',data:wilayahData.map(function(w){return w.real;}),backgroundColor:wilayahData.map(function(w){return barColor(w.pct);}),borderRadius:3}
+    ]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12}},
+               tooltip:{callbacks:{label:function(c){return c.dataset.label+': Rp '+fmt(c.raw)+' Juta';}}}},
+      scales:{x:{ticks:{font:{size:10},callback:function(v){return 'Rp '+v.toLocaleString();}},grid:{color:'#f0f0f0'}},y:{ticks:{font:{size:11}}}}}
+  });
+}
+
+function renderWilayahSummary(){
+  document.getElementById('tbl-wilayah-summary').innerHTML=wilayahData.map(function(w){
+    return '<tr><td>'+w.nama+'</td><td>'+w.prog+'</td><td>Rp '+fmt(w.target)+'</td><td>Rp '+fmt(w.real)+'</td><td style="font-weight:700;color:'+pctColor(w.pct)+'">'+w.pct+'%</td><td>'+statusBadge(w.pct)+'</td></tr>';
+  }).join('');
+}
+
+function renderProgramTable(data){
+  document.getElementById('tbl-program').innerHTML=data.length?data.map(function(p){
+    return '<tr><td><code style="font-size:11px;background:var(--bg-secondary);padding:2px 6px;border-radius:4px">'+p.kode+'</code></td><td>'+p.nama+'</td><td>'+p.sektor+'</td><td>Rp '+fmt(p.target)+'</td><td>Rp '+fmt(p.real)+'</td><td style="font-weight:700;color:'+pctColor(p.pct)+'">'+p.pct+'%</td><td>'+statusBadge(p.pct)+'</td></tr>';
+  }).join(''):'<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-secondary)">Tidak ada data untuk filter ini.</td></tr>';
+}
+
+function renderWilayahDetailTable(filter){
+  var data=filter==='all'?wilayahData:wilayahData.filter(function(w){return w.nama===filter;});
+  document.getElementById('tbl-wilayah-detail').innerHTML=data.map(function(w){
+    return '<tr><td>'+w.nama+'</td><td>'+w.prog+' program</td><td>Rp '+fmt(w.target)+'</td><td>Rp '+fmt(w.real)+'</td><td style="font-weight:700;color:'+pctColor(w.pct)+'">'+w.pct+'%</td><td>'+progressBar(w.pct)+'</td><td>'+statusBadge(w.pct)+'</td></tr>';
+  }).join('');
+}
+
+function applyFilter(){
+  var p=document.getElementById('fil-periode').value;
+  var s=document.getElementById('fil-sektor').value;
+  document.getElementById('filter-info').textContent=p+' - '+s;
+  var filtered=s==='Semua Sektor'?programData:programData.filter(function(d){return d.sektor===s;});
+  renderProgramTable(filtered);
+}
+
+function filterWilayah(){
+  var v=document.getElementById('fil-wilayah').value;
+  renderWilayahDetailTable(v);
+  if(v==='all'){
+    document.getElementById('wilayah-detail').innerHTML='<p style="font-size:12px;color:var(--text-secondary)">Pilih wilayah dari dropdown untuk melihat detail capaian program.</p>';
+    return;
+  }
+  var w=wilayahData.find(function(d){return d.nama===v;});
+  if(!w)return;
+  document.getElementById('wilayah-detail').innerHTML=
+    '<div style="display:flex;flex-direction:column;gap:10px">'+
+    '<div class="metric-card"><div class="metric-label"><i class="ti ti-chart-pie"></i>Capaian Realisasi</div><div class="metric-value" style="color:'+pctColor(w.pct)+'">'+w.pct+'%</div></div>'+
+    '<div style="display:flex;flex-direction:column;gap:0;font-size:12px;border:1px solid var(--border-light);border-radius:var(--radius-md);overflow:hidden">'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border-light);background:var(--bg-secondary)"><span style="color:var(--text-secondary)">Total Program</span><span style="font-weight:700">'+w.prog+' program</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border-light)"><span style="color:var(--text-secondary)">Target</span><span style="font-weight:700">Rp '+fmt(w.target)+' Juta</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border-light);background:var(--bg-secondary)"><span style="color:var(--text-secondary)">Realisasi</span><span style="font-weight:700">Rp '+fmt(w.real)+' Juta</span></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px"><span style="color:var(--text-secondary)">Status</span>'+statusBadge(w.pct)+'</div>'+
+    '</div></div>';
+}
+
+function submitData(){
+  var r=document.getElementById('inp-realisasi').value;
+  var f=document.getElementById('inp-fisik').value;
+  if(!r||!f){alert('Mohon isi Realisasi Anggaran dan Realisasi Fisik terlebih dahulu.');return;}
+  if(Number(f)>100||Number(f)<0){alert('Realisasi Fisik harus antara 0 hingga 100%.');return;}
+  var toast=document.getElementById('toast-input');
+  toast.style.display='flex';
+  setTimeout(function(){toast.style.display='none';},4000);
+  document.getElementById('inp-realisasi').value='';
+  document.getElementById('inp-fisik').value='';
+}
+
+function simulateExport(filename){
+  var et=document.getElementById('toast-ekspor');
+  var em=document.getElementById('toast-ekspor-msg');
+  if(et&&em){
+    em.textContent='"'+filename+'" sedang diproses dan siap diunduh.';
+    et.style.display='flex';
+    setTimeout(function(){et.style.display='none';},4000);
+  }
+}
+</script>
+</body>
+</html>
